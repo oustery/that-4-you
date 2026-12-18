@@ -103,7 +103,6 @@ main {
 .ambient-orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(10px);
   opacity: 0.5;
 }
 
@@ -644,9 +643,8 @@ main {
   border: 1px solid rgba(255, 255, 255, 0.85);
   border-radius: 16px;
   color: #5f3d4a;
-  background: rgba(255, 252, 250, 0.8);
+  background: rgba(255, 252, 250, 0.94);
   box-shadow: 0 15px 40px rgba(94, 48, 64, 0.12);
-  backdrop-filter: blur(14px);
   font-size: 11px;
   font-weight: 700;
   white-space: nowrap;
@@ -857,10 +855,10 @@ main {
   box-shadow: 0 12px 40px rgba(91, 45, 60, 0.035);
   transform-style: preserve-3d;
   transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-  will-change: transform;
 }
 
 .name-card:hover {
+  will-change: transform;
   border-color: rgba(189, 77, 108, 0.32);
   box-shadow: 0 24px 55px rgba(91, 45, 60, 0.1);
 }
@@ -2545,9 +2543,8 @@ main {
   border: 1px solid rgba(255, 255, 255, 0.9);
   border-radius: 22px;
   color: var(--ink);
-  background: rgba(255, 251, 249, 0.88);
+  background: rgba(255, 251, 249, 0.96);
   box-shadow: 0 18px 60px rgba(64, 31, 43, 0.18);
-  backdrop-filter: blur(20px) saturate(1.2);
 }
 
 .album-cover {
@@ -2781,9 +2778,8 @@ main {
   border: 1px solid rgba(255, 255, 255, 0.9);
   border-radius: 50%;
   color: var(--rose);
-  background: rgba(255, 251, 249, 0.88);
+  background: rgba(255, 251, 249, 0.96);
   box-shadow: 0 12px 35px rgba(64, 31, 43, 0.17);
-  backdrop-filter: blur(15px);
   cursor: pointer;
 }
 
@@ -2815,6 +2811,7 @@ main {
   left: 50%;
   line-height: 1;
   will-change: transform, opacity;
+  animation: confetti-burst 2.25s cubic-bezier(0.16, 0.7, 0.25, 1) var(--burst-delay) both;
 }
 
 .confetti-heart {
@@ -2825,6 +2822,19 @@ main {
   width: 8px;
   height: 8px;
   border-radius: 2px;
+}
+
+/* Skip painting below-the-fold sections until they are needed. */
+@supports (content-visibility: auto) {
+  .names-section,
+  .photo-section,
+  .collage-section,
+  .reasons-section,
+  .letter-section,
+  .finale {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 700px;
+  }
 }
 
 /* Dark theme */
@@ -3144,6 +3154,20 @@ html[data-theme='dark'] ::selection {
 }
 
 /* Motion */
+@keyframes confetti-burst {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(0);
+  }
+  14% { opacity: 1; }
+  38% { transform: translate3d(var(--burst-mid-x), var(--burst-mid-y), 0) rotate(var(--burst-mid-rotate)) scale(var(--burst-scale)); }
+  75% { opacity: 1; }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--burst-x), var(--burst-y), 0) rotate(var(--burst-rotate)) scale(var(--burst-end-scale));
+  }
+}
+
 @keyframes petal-fall {
   0% { opacity: 0; transform: translate3d(0, -5vh, 0) rotate(0deg); }
   12% { opacity: 0.65; }
