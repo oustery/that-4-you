@@ -7,6 +7,7 @@ import {
   Heart,
   MailOpen,
   Minus,
+  Moon,
   MousePointer2,
   Plus,
   Quote,
@@ -18,6 +19,9 @@ import {
 } from 'lucide-react';
 import MusicPlayer from './components/MusicPlayer.jsx';
 import Celebration from './components/Celebration.jsx';
+import PhotoStory from './components/PhotoStory.jsx';
+import MemoryCollage from './components/MemoryCollage.jsx';
+import useTheme from './hooks/useTheme.js';
 
 const HeartScene = lazy(() => import('./components/HeartScene.jsx'));
 
@@ -182,6 +186,7 @@ function AmbientBackground() {
 
 export default function App() {
   const reduceMotion = useReducedMotion();
+  const { theme, toggleTheme } = useTheme();
   const audioRef = useRef(null);
   const burstId = useRef(0);
   const timersRef = useRef([]);
@@ -292,14 +297,40 @@ export default function App() {
         </a>
         <nav className="main-nav" aria-label="Основная навигация">
           <a href="#names">Твои имена</a>
+          <a href="#photo">Твоя фотография</a>
           <a href="#reasons">За что я люблю</a>
           <a href="#letter">Письмо</a>
         </nav>
-        <button className={`sound-button ${playing ? 'is-playing' : ''}`} type="button" onClick={toggleMusic}>
-          {playing ? <Volume2 size={17} /> : <VolumeX size={17} />}
-          <span>{playing ? 'Звук вкл' : 'Включить звук'}</span>
-          <i aria-hidden="true" />
-        </button>
+        <div className="header-actions">
+          <motion.button
+            className="theme-button"
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему'}
+            aria-pressed={theme === 'dark'}
+            title={theme === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему'}
+            whileHover={reduceMotion ? undefined : { scale: 1.06, rotate: 4 }}
+            whileTap={{ scale: 0.94 }}
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                className="theme-icon"
+                key={theme}
+                initial={reduceMotion ? false : { opacity: 0, rotate: -35, scale: 0.7 }}
+                animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                exit={reduceMotion ? { opacity: 0 } : { opacity: 0, rotate: 35, scale: 0.7 }}
+                transition={{ duration: 0.22 }}
+              >
+                {theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />}
+              </motion.span>
+            </AnimatePresence>
+          </motion.button>
+          <button className={`sound-button ${playing ? 'is-playing' : ''}`} type="button" onClick={toggleMusic}>
+            {playing ? <Volume2 size={17} /> : <VolumeX size={17} />}
+            <span>{playing ? 'Звук вкл' : 'Включить звук'}</span>
+            <i aria-hidden="true" />
+          </button>
+        </div>
       </header>
 
       <main>
@@ -482,6 +513,9 @@ export default function App() {
           </Reveal>
         </section>
 
+        <PhotoStory />
+        <MemoryCollage />
+
         <section className="reasons-section" id="reasons" aria-labelledby="reasons-title">
           <div className="section-shell reasons-layout">
             <Reveal className="reasons-intro">
@@ -535,7 +569,7 @@ export default function App() {
 
         <section className="letter-section section-shell" id="letter" aria-labelledby="letter-title">
           <SectionHeading
-            eyebrow="ПИСЬМО, КОТОРОЕ ЖИЛО В Моём СЕРДЦЕ"
+            eyebrow="ПИСЬМО, КОТОРОЕ ЖИЛО В МОЁМ СЕРДЦЕ"
             title={<span id="letter-title">А теперь — <em>самое главное</em></span>}
             text="Без лишних слов и красивых обещаний. Просто правда, которую я хочу, чтобы ты знала."
             align="center"
@@ -557,7 +591,7 @@ export default function App() {
                     <motion.div
                       className="mini-letter-paper"
                       initial={reduceMotion ? { opacity: 0 } : { y: 35, opacity: 0 }}
-                      animate={{ y: -48, opacity: 1 }}
+                      animate={{ y: -68, opacity: 1 }}
                       exit={{ y: 30, opacity: 0 }}
                       transition={{ duration: 0.65, ease: EASE }}
                     >
@@ -569,8 +603,8 @@ export default function App() {
                 </AnimatePresence>
                 <div className="envelope-back" />
                 <motion.div
-                  className="envelope-flap"
-                  animate={{ rotateX: letterOpen ? 178 : 0 }}
+                  className={`envelope-flap ${letterOpen ? 'is-open' : ''}`}
+                  animate={{ rotateX: letterOpen ? -178 : 0, z: letterOpen ? -90 : 0 }}
                   transition={{ duration: 0.75, ease: EASE }}
                 />
                 <div className="envelope-left" />

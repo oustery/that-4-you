@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ChevronDown, Heart, Music2, Pause, Play } from 'lucide-react';
+import { ChevronDown, Music2, Pause, Play } from 'lucide-react';
 
 function formatTime(value) {
   if (!Number.isFinite(value) || value < 0) return '0:00';
@@ -35,8 +35,15 @@ export default function MusicPlayer({
             transition={{ type: 'spring', stiffness: 260, damping: 25 }}
           >
             <div className={`album-cover ${playing ? 'is-playing' : ''}`} aria-hidden="true">
-              <div className="album-orbit" />
-              <Heart className="album-heart" fill="currentColor" strokeWidth={1.4} />
+              <img
+                className="album-art"
+                src="/images/nemereno-cover.webp"
+                width="640"
+                height="640"
+                decoding="async"
+                alt=""
+              />
+              <span className="album-shade" />
               <span className="album-shine" />
             </div>
             <div className="track-info">
