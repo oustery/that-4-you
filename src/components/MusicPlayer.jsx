@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ChevronDown, Music2, Pause, Play } from 'lucide-react';
 
@@ -8,7 +9,7 @@ function formatTime(value) {
   return `${minutes}:${seconds}`;
 }
 
-export default function MusicPlayer({
+function MusicPlayer({
   playing,
   onToggle,
   currentTime,
@@ -108,3 +109,5 @@ export default function MusicPlayer({
     </>
   );
 }
+
+export default memo(MusicPlayer);

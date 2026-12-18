@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, memo, Suspense, startTransition, useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowDown,
@@ -93,6 +93,73 @@ const LOVE_NOTES = [
 
 const EASE = [0.22, 1, 0.36, 1];
 
+function HeartFallback() {
+  return <div className="heart-fallback" aria-hidden="true"><Heart fill="currentColor" strokeWidth={1} /></div>;
+}
+
+function DeferredHeartScene() {
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    let idleId = null;
+    let timeoutId = null;
+    const load = () => setReady(true);
+
+    if ('requestIdleCallback' in window) {
+      idleId = window.requestIdleCallback(load, { timeout: 400 });
+    } else {
+      timeoutId = window.setTimeout(load, 120);
+    }
+
+    return () => {
+      if (idleId !== null && 'cancelIdleCallback' in window) window.cancelIdleCallback(idleId);
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
+    };
+  }, []);
+
+  if (!ready) return <HeartFallback />;
+  return <Suspense fallback={<HeartFallback />}><HeartScene /></Suspense>;
+}
+
+function RotatingPetName() {
+  const reduceMotion = useReducedMotion();
+  const [petIndex, setPetIndex] = useState(0);
+
+  useEffect(() => {
+    if (reduceMotion) return undefined;
+    const interval = window.setInterval(() => {
+      setPetIndex((current) => (current + 1) % PET_NAMES.length);
+    }, 2800);
+    return () => window.clearInterval(interval);
+  }, [reduceMotion]);
+
+  return (
+    <motion.div
+      className="pet-name-line"
+      initial={reduceMotion ? false : { opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ delay: 0.85, duration: 0.7 }}
+    >
+      <span>моя</span>
+      <span className="rotating-name">
+        <AnimatePresence initial={false}>
+          <motion.span
+            key={PET_NAMES[petIndex]}
+            initial={reduceMotion ? false : { opacity: 0, y: 12, filter: 'blur(5px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -12, filter: 'blur(5px)' }}
+            transition={{ duration: 0.35 }}
+          >{PET_NAMES[petIndex]}</motion.span>
+        </AnimatePresence>
+      </span>
+      <Heart className="pet-name-heart" size={19} fill="currentColor" />
+    </motion.div>
+  );
+}
+
+const MemoDeferredHeartScene = memo(DeferredHeartScene);
+const MemoRotatingPetName = memo(RotatingPetName);
+
 function Reveal({ children, className = '', delay = 0, amount = 0.16 }) {
   const reduceMotion = useReducedMotion();
   return (
@@ -157,6 +224,8 @@ function TiltCard({ item, index }) {
   );
 }
 
+const MemoTiltCard = memo(TiltCard);
+
 function AmbientBackground() {
   return (
     <div className="ambient" aria-hidden="true">
@@ -184,6 +253,10 @@ function AmbientBackground() {
   );
 }
 
+const MemoAmbientBackground = memo(AmbientBackground);
+const MemoPhotoStory = memo(PhotoStory);
+const MemoMemoryCollage = memo(MemoryCollage);
+
 export default function App() {
   const reduceMotion = useReducedMotion();
   const { theme, toggleTheme } = useTheme();
@@ -191,7 +264,7 @@ export default function App() {
   const burstId = useRef(0);
   const timersRef = useRef([]);
   const userPausedRef = useRef(false);
-  const [petIndex, setPetIndex] = useState(0);
+  const lastTimeUpdateRef = useRef(0);
   const [openReason, setOpenReason] = useState(0);
   const [letterOpen, setLetterOpen] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -201,14 +274,6 @@ export default function App() {
   const [audioError, setAudioError] = useState(false);
   const [bursts, setBursts] = useState([]);
   const [loveNote, setLoveNote] = useState(0);
-
-  useEffect(() => {
-    if (reduceMotion) return undefined;
-    const interval = window.setInterval(() => {
-      setPetIndex((current) => (current + 1) % PET_NAMES.length);
-    }, 2800);
-    return () => window.clearInterval(interval);
-  }, [reduceMotion]);
 
   useEffect(() => {
     const startAfterGesture = () => {
@@ -245,18 +310,29 @@ export default function App() {
     }
   }, []);
 
-  const handleSeek = (value) => {
+  const handleTimeUpdate = useCallback((event) => {
+    const nextTime = event.currentTarget.currentTime;
+    if (nextTime !== 0 && Math.abs(nextTime - lastTimeUpdateRef.current) < 0.2) return;
+    lastTimeUpdateRef.current = nextTime;
+    startTransition(() => setCurrentTime(nextTime));
+  }, []);
+
+  const handleSeek = useCallback((value) => {
     if (!audioRef.current || !duration) return;
     audioRef.current.currentTime = value;
+    lastTimeUpdateRef.current = value;
     setCurrentTime(value);
-  };
+  }, [duration]);
+
+  const openPlayer = useCallback(() => setPlayerOpen(true), []);
+  const closePlayer = useCallback(() => setPlayerOpen(false), []);
 
   const celebrate = useCallback(() => {
     setLoveNote((current) => (current + 1) % LOVE_NOTES.length);
     if (reduceMotion) return;
     burstId.current += 1;
     const id = burstId.current;
-    setBursts((current) => [...current.slice(-2), id]);
+    setBursts((current) => [...current.slice(-1), id]);
     const timer = window.setTimeout(() => {
       setBursts((current) => current.filter((burst) => burst !== id));
     }, 2700);
@@ -272,7 +348,7 @@ export default function App() {
 
   return (
     <div className="site" id="top">
-      <AmbientBackground />
+      <MemoAmbientBackground />
 
       <audio
         ref={audioRef}
@@ -281,7 +357,7 @@ export default function App() {
         loop
         onPlay={() => { setPlaying(true); setAudioError(false); }}
         onPause={() => setPlaying(false)}
-        onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
+        onTimeUpdate={handleTimeUpdate}
         onLoadedMetadata={(event) => {
           setDuration(event.currentTarget.duration);
           setAudioError(false);
@@ -369,26 +445,7 @@ export default function App() {
               </span>
             </h1>
 
-            <motion.div
-              className="pet-name-line"
-              initial={reduceMotion ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.85, duration: 0.7 }}
-            >
-              <span>моя</span>
-              <span className="rotating-name">
-                <AnimatePresence initial={false}>
-                  <motion.span
-                    key={PET_NAMES[petIndex]}
-                    initial={reduceMotion ? false : { opacity: 0, y: 12, filter: 'blur(5px)' }}
-                    animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                    exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -12, filter: 'blur(5px)' }}
-                    transition={{ duration: 0.35 }}
-                  >{PET_NAMES[petIndex]}</motion.span>
-                </AnimatePresence>
-              </span>
-              <Heart className="pet-name-heart" size={19} fill="currentColor" />
-            </motion.div>
+            <MemoRotatingPetName />
 
             <motion.p
               className="hero-description"
@@ -448,9 +505,7 @@ export default function App() {
               onClick={celebrate}
               onKeyDown={handleHeartKeyDown}
             >
-              <Suspense fallback={<div className="heart-fallback" aria-hidden="true"><Heart fill="currentColor" strokeWidth={1} /></div>}>
-                <HeartScene />
-              </Suspense>
+              <MemoDeferredHeartScene />
             </div>
             <motion.div
               className="floating-note note-one"
@@ -502,7 +557,7 @@ export default function App() {
           <div className="names-grid">
             {NAMES.map((item, index) => (
               <Reveal key={item.name} delay={(index % 3) * 0.09}>
-                <TiltCard item={item} index={index} />
+                <MemoTiltCard item={item} index={index} />
               </Reveal>
             ))}
           </div>
@@ -513,8 +568,8 @@ export default function App() {
           </Reveal>
         </section>
 
-        <PhotoStory />
-        <MemoryCollage />
+        <MemoPhotoStory />
+        <MemoMemoryCollage />
 
         <section className="reasons-section" id="reasons" aria-labelledby="reasons-title">
           <div className="section-shell reasons-layout">
@@ -722,8 +777,8 @@ export default function App() {
         onSeek={handleSeek}
         error={audioError}
         open={playerOpen}
-        onOpen={() => setPlayerOpen(true)}
-        onClose={() => setPlayerOpen(false)}
+        onOpen={openPlayer}
+        onClose={closePlayer}
       />
 
       <div className="celebration-layer" aria-hidden="true">
