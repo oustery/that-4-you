@@ -12,6 +12,8 @@ export default defineConfig({
     allowedHosts: true,
   },
   build: {
+    // Keep WebKit fallbacks in the production CSS for older iOS Safari.
+    cssTarget: ['safari14', 'ios14'],
     rolldownOptions: {
       output: {
         codeSplitting: {

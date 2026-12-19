@@ -21,6 +21,7 @@ import MusicPlayer from './components/MusicPlayer.jsx';
 import Celebration from './components/Celebration.jsx';
 import PhotoStory from './components/PhotoStory.jsx';
 import MemoryCollage from './components/MemoryCollage.jsx';
+import Poems from './components/Poems.jsx';
 import useTheme from './hooks/useTheme.js';
 
 const HeartScene = lazy(() => import('./components/HeartScene.jsx'));
@@ -256,6 +257,7 @@ function AmbientBackground() {
 const MemoAmbientBackground = memo(AmbientBackground);
 const MemoPhotoStory = memo(PhotoStory);
 const MemoMemoryCollage = memo(MemoryCollage);
+const MemoPoems = memo(Poems);
 
 export default function App() {
   const reduceMotion = useReducedMotion();
@@ -282,8 +284,9 @@ export default function App() {
         audio.play().catch(() => {});
       }
     };
-    document.addEventListener('pointerdown', startAfterGesture, { once: true });
-    return () => document.removeEventListener('pointerdown', startAfterGesture);
+    // Safari on iOS reliably unlocks audio from a trusted click/tap gesture.
+    document.addEventListener('click', startAfterGesture, { once: true });
+    return () => document.removeEventListener('click', startAfterGesture);
   }, []);
 
   useEffect(() => () => {
@@ -374,6 +377,7 @@ export default function App() {
         <nav className="main-nav" aria-label="Основная навигация">
           <a href="#names">Твои имена</a>
           <a href="#photo">Твоя фотография</a>
+          <a href="#poems">Стихи</a>
           <a href="#reasons">За что я люблю</a>
           <a href="#letter">Письмо</a>
         </nav>
@@ -570,6 +574,7 @@ export default function App() {
 
         <MemoPhotoStory />
         <MemoMemoryCollage />
+        <MemoPoems />
 
         <section className="reasons-section" id="reasons" aria-labelledby="reasons-title">
           <div className="section-shell reasons-layout">
