@@ -20,6 +20,25 @@ npm run build
 npm run preview
 ```
 
+## Тесты
+
+```bash
+npm ci
+npx playwright install chromium
+npm test
+```
+
+`npm test` последовательно запускает быстрые Node-тесты данных и ассетов, production-сборку и Playwright-тесты против неё. Браузерные сценарии выполняются в desktop и mobile Chromium: проверяются якоря и тексты, загрузка изображений, сохранение темы, аккордеон, письмо, confetti и reduced-motion, настоящий MP3 (play/pause/seek), адаптивный overflow, WebGL-fallback и Observer-polyfill’ы.
+
+Отдельные команды:
+
+```bash
+npm run test:unit       # без браузера
+npm run build
+npm run test:e2e        # повторно собирает production bundle перед Playwright
+npx playwright test --ui
+```
+
 ## Фотография, обложка и тема
 
 - Фотография Вики находится в `public/images/vika.webp` и показана в отдельном блоке `PhotoStory`.
