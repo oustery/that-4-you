@@ -19,12 +19,14 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 24px;
+  scroll-padding-top: calc(24px + env(safe-area-inset-top, 0px));
 }
 
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  min-height: 100svh;
   overflow-x: hidden;
   transition: color 0.35s ease, background-color 0.35s ease;
   background:
@@ -51,6 +53,7 @@ input {
 button,
 a {
   -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 button {
@@ -78,6 +81,7 @@ input:focus-visible {
 .site {
   position: relative;
   isolation: isolate;
+  overflow: hidden;
   overflow: clip;
 }
 
@@ -89,6 +93,7 @@ main {
 
 .section-shell {
   width: min(1240px, calc(100% - 80px));
+  width: min(1240px, calc(100% - 80px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
   margin-inline: auto;
 }
 
@@ -166,6 +171,7 @@ main {
   position: absolute;
   z-index: 10;
   top: 0;
+  top: env(safe-area-inset-top, 0px);
   left: 50%;
   transform: translateX(-50%);
   height: 108px;
@@ -268,6 +274,7 @@ main {
   border-radius: 999px;
   color: #725662;
   background: rgba(255, 255, 255, 0.5);
+  -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   font-size: 10px;
   font-weight: 650;
@@ -312,6 +319,7 @@ main {
   border-radius: 50%;
   color: #725662;
   background: rgba(255, 255, 255, 0.5);
+  -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   cursor: pointer;
   transition: color 0.25s ease, border-color 0.25s ease, background 0.25s ease;
@@ -330,12 +338,14 @@ main {
 
 /* Hero */
 .hero {
+  min-height: 100vh;
   min-height: 100svh;
   display: grid;
   grid-template-columns: minmax(0, 1.04fr) minmax(430px, 0.96fr);
   align-items: center;
   gap: 28px;
   padding-top: 138px;
+  padding-top: calc(138px + env(safe-area-inset-top, 0px));
   padding-bottom: 100px;
 }
 
@@ -605,6 +615,8 @@ main {
   z-index: 2;
   border-radius: 50%;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .heart-canvas {
@@ -853,6 +865,7 @@ main {
   border-radius: 24px;
   background: rgba(255, 252, 250, 0.7);
   box-shadow: 0 12px 40px rgba(91, 45, 60, 0.035);
+  -webkit-transform-style: preserve-3d;
   transform-style: preserve-3d;
   transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
@@ -1034,6 +1047,7 @@ main {
   border-radius: 999px;
   color: #fff7f5;
   background: rgba(28, 18, 24, 0.4);
+  -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   font-family: 'Caveat Variable', cursive;
   font-size: 18px;
@@ -1061,6 +1075,7 @@ main {
   border-radius: 50%;
   color: #f3a4ba;
   background: rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
 
@@ -1409,6 +1424,7 @@ main {
   width: 92px;
   height: 27px;
   background: rgba(222, 203, 165, 0.74);
+  -webkit-clip-path: polygon(3% 8%, 98% 0, 100% 88%, 4% 100%, 0 75%);
   clip-path: polygon(3% 8%, 98% 0, 100% 88%, 4% 100%, 0 75%);
   box-shadow: 0 2px 3px rgba(80, 55, 40, 0.08);
   transform: translateX(-50%) rotate(-4deg);
@@ -1484,6 +1500,7 @@ main {
   width: 360px;
   padding: 27px 24px 21px;
   background: #f4e8d3;
+  -webkit-clip-path: polygon(0 3%, 5% 0, 12% 2%, 20% 0, 29% 2%, 38% 0, 48% 2%, 58% 0, 68% 2%, 79% 0, 89% 2%, 100% 0, 99% 97%, 91% 100%, 81% 98%, 70% 100%, 60% 98%, 49% 100%, 38% 98%, 27% 100%, 16% 98%, 6% 100%, 0 97%);
   clip-path: polygon(0 3%, 5% 0, 12% 2%, 20% 0, 29% 2%, 38% 0, 48% 2%, 58% 0, 68% 2%, 79% 0, 89% 2%, 100% 0, 99% 97%, 91% 100%, 81% 98%, 70% 100%, 60% 98%, 49% 100%, 38% 98%, 27% 100%, 16% 98%, 6% 100%, 0 97%);
   filter: drop-shadow(0 14px 14px rgba(70, 45, 35, 0.14));
   --rotate: -3deg;
@@ -1930,6 +1947,472 @@ main {
   }
 }
 
+/* Poems */
+.poems-section {
+  padding: 30px 0 140px;
+  scroll-margin-top: 24px;
+}
+
+.poems-heading {
+  max-width: 760px;
+  margin: 0 auto 32px;
+  text-align: center;
+}
+
+.poems-heading .eyebrow {
+  justify-content: center;
+}
+
+.poems-heading h2 {
+  margin: 17px 0;
+  font-family: 'Cormorant Variable', Georgia, serif;
+  font-size: 56px;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 0.98;
+}
+
+.poems-heading h2 em {
+  color: var(--rose);
+  font-weight: 400;
+}
+
+.poems-heading p {
+  max-width: 620px;
+  margin: 0 auto;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.poems-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 34px;
+}
+
+.poems-nav-link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  background: rgba(255, 252, 250, 0.62);
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+  transition: color 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+  touch-action: manipulation;
+}
+
+.poems-nav-link span {
+  color: var(--rose);
+  font-family: 'Cormorant Variable', Georgia, serif;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.poems-nav-link:hover {
+  color: var(--rose);
+  border-color: rgba(189, 77, 108, 0.35);
+  background: rgba(255, 252, 250, 0.95);
+}
+
+.poems-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 26px;
+}
+
+.poem-card {
+  --poem-paper: #fffdf8;
+  --poem-ink: #4a3540;
+  --poem-muted: #9a7e87;
+  --poem-line: rgba(139, 82, 99, 0.16);
+  --poem-accent: #bd4d6c;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 32px 36px 24px;
+  border: 1px solid var(--poem-line);
+  border-radius: 5px 24px 5px 24px;
+  color: var(--poem-ink);
+  background: var(--poem-paper);
+  box-shadow: 0 18px 50px rgba(91, 45, 60, 0.055);
+  scroll-margin-top: 28px;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.poem-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 22px;
+  z-index: 0;
+  width: 1px;
+  background: var(--poem-line);
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.poem-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: repeating-linear-gradient(0deg, transparent 0 31px, rgba(139, 82, 99, 0.025) 32px);
+  pointer-events: none;
+}
+
+.poem-card > :not(.poem-card-mark) {
+  position: relative;
+  z-index: 1;
+}
+
+.poem-card:hover {
+  border-color: rgba(189, 77, 108, 0.32);
+  box-shadow: 0 24px 65px rgba(91, 45, 60, 0.1);
+}
+
+.poem-card-1 {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+
+.poem-card-2 {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.poem-card-3 {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.poem-card-4 {
+  grid-column: 1 / -1;
+  grid-row: 3;
+}
+
+.poem-card-mark {
+  position: absolute;
+  top: -12px;
+  right: 22px;
+  z-index: 0;
+  color: var(--poem-accent);
+  font-family: 'Cormorant Variable', Georgia, serif;
+  font-size: 124px;
+  line-height: 1;
+  opacity: 0.08;
+  pointer-events: none;
+}
+
+.poem-card-header {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--poem-muted);
+}
+
+.poem-number {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border: 1px solid var(--poem-line);
+  border-radius: 50%;
+  color: var(--poem-accent);
+  font-family: 'Cormorant Variable', Georgia, serif;
+  font-size: 19px;
+  line-height: 1;
+}
+
+.poem-language {
+  flex: 1;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.poem-card-header svg {
+  color: var(--poem-accent);
+  opacity: 0.65;
+}
+
+.poem-card h3 {
+  margin: 19px 0 25px;
+  color: var(--poem-ink);
+  font-family: 'Cormorant Variable', Georgia, serif;
+  font-size: 33px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+
+.poem-card h3 span {
+  color: var(--poem-accent);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.poem-stanzas {
+  min-width: 0;
+}
+
+.poem-stanza {
+  margin: 0 0 23px;
+  color: inherit;
+  font-family: 'Cormorant Variable', Georgia, serif;
+  font-size: 21px;
+  font-weight: 450;
+  letter-spacing: 0.002em;
+  line-height: 1.52;
+  white-space: pre-line;
+  overflow-wrap: break-word;
+}
+
+.poem-stanza:last-child {
+  margin-bottom: 0;
+}
+
+.poem-card-belarusian .poem-stanza {
+  font-size: 20px;
+}
+
+.poem-card-4 .poem-stanzas {
+  -webkit-column-count: 2;
+  column-count: 2;
+  -webkit-column-gap: 46px;
+  column-gap: 46px;
+}
+
+.poem-card-4 .poem-stanza {
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+}
+
+.poem-card-footer {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 27px;
+  padding-top: 15px;
+  border-top: 1px solid var(--poem-line);
+  color: var(--poem-muted);
+  font-size: 10px;
+}
+
+.poem-card-footer svg {
+  color: var(--poem-accent);
+}
+
+.poem-page {
+  margin-left: auto;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.poems-footnote {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 32px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.poems-footnote p {
+  margin: 0;
+  font-family: 'Caveat Variable', cursive;
+  font-size: 23px;
+  line-height: 1.2;
+}
+
+.poems-footnote em {
+  color: var(--rose);
+}
+
+.poems-footnote svg {
+  flex-shrink: 0;
+  color: var(--rose);
+  opacity: 0.7;
+}
+
+html[data-theme='dark'] .poems-nav-link {
+  color: #c5a7b5;
+  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+html[data-theme='dark'] .poems-nav-link:hover {
+  color: #f2dce5;
+  border-color: rgba(239, 143, 169, 0.38);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme='dark'] .poem-card {
+  --poem-paper: #241b22;
+  --poem-ink: #f1dce5;
+  --poem-muted: #b99aa8;
+  --poem-line: rgba(255, 255, 255, 0.12);
+  --poem-accent: #ef8fa9;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.2);
+}
+
+html[data-theme='dark'] .poem-card::after {
+  background: repeating-linear-gradient(0deg, transparent 0 31px, rgba(255, 255, 255, 0.018) 32px);
+}
+
+html[data-theme='dark'] .poem-card:hover {
+  border-color: rgba(239, 143, 169, 0.35);
+  box-shadow: 0 24px 65px rgba(0, 0, 0, 0.32);
+}
+
+@media (max-width: 1100px) {
+  .poem-card {
+    padding-right: 28px;
+    padding-left: 30px;
+  }
+
+  .poem-stanza {
+    font-size: 19px;
+  }
+
+  .poem-card-belarusian .poem-stanza {
+    font-size: 19px;
+  }
+}
+
+@media (max-width: 900px) {
+  .poems-grid {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 720px;
+    margin-inline: auto;
+  }
+
+  .poem-card-1,
+  .poem-card-2,
+  .poem-card-3,
+  .poem-card-4 {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .poem-card-4 .poem-stanzas {
+    display: block;
+    -webkit-column-count: 1;
+    column-count: 1;
+  }
+}
+
+@media (max-width: 640px) {
+  .poems-section {
+    padding: 10px 0 100px;
+  }
+
+  .poems-heading {
+    margin-bottom: 25px;
+  }
+
+  .poems-heading h2 {
+    font-size: 43px;
+  }
+
+  .poems-heading p {
+    font-size: 12px;
+  }
+
+  .poems-nav {
+    gap: 8px;
+    margin-bottom: 25px;
+  }
+
+  .poems-nav-link {
+    padding: 8px 13px;
+    font-size: 10px;
+  }
+
+  .poems-grid {
+    gap: 20px;
+  }
+
+  .poem-card {
+    padding: 26px 22px 20px 25px;
+    border-radius: 4px 19px 4px 19px;
+  }
+
+  .poem-card::before {
+    left: 14px;
+  }
+
+  .poem-card-mark {
+    right: 14px;
+    font-size: 96px;
+  }
+
+  .poem-card h3 {
+    margin: 17px 0 22px;
+    font-size: 29px;
+  }
+
+  .poem-stanza,
+  .poem-card-belarusian .poem-stanza {
+    font-size: 19px;
+    line-height: 1.55;
+  }
+
+  .poem-stanza {
+    margin-bottom: 21px;
+  }
+
+  .poem-card-footer {
+    margin-top: 23px;
+  }
+
+  .poems-footnote {
+    gap: 8px;
+    margin-top: 26px;
+  }
+
+  .poems-footnote p {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 380px) {
+  .poems-heading h2 {
+    font-size: 38px;
+  }
+
+  .poems-nav-link {
+    padding-right: 11px;
+    padding-left: 11px;
+  }
+
+  .poem-card {
+    padding-right: 18px;
+    padding-left: 22px;
+  }
+
+  .poem-stanza,
+  .poem-card-belarusian .poem-stanza {
+    font-size: 18px;
+  }
+}
+
 /* Reasons */
 .reasons-section {
   position: relative;
@@ -2120,6 +2603,7 @@ main {
   background:
     radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.75), transparent 42%),
     linear-gradient(145deg, #f4e2e6, #eed4dd);
+  -webkit-perspective: 1000px;
   perspective: 1000px;
 }
 
@@ -2128,6 +2612,7 @@ main {
   width: 270px;
   height: 180px;
   margin-bottom: 57px;
+  -webkit-transform-style: preserve-3d;
   transform-style: preserve-3d;
 }
 
@@ -2157,11 +2642,14 @@ main {
 
 .envelope-flap {
   z-index: 4;
+  -webkit-clip-path: polygon(0 0, 100% 0, 50% 68%);
   clip-path: polygon(0 0, 100% 0, 50% 68%);
   border-radius: 11px 11px 0 0;
   background: #e5a0b1;
   transform-origin: top;
+  -webkit-transform-style: preserve-3d;
   transform-style: preserve-3d;
+  -webkit-backface-visibility: visible;
   backface-visibility: visible;
 }
 
@@ -2171,18 +2659,21 @@ main {
 
 .envelope-left {
   z-index: 3;
+  -webkit-clip-path: polygon(0 0, 56% 54%, 0 100%);
   clip-path: polygon(0 0, 56% 54%, 0 100%);
   background: #d8899e;
 }
 
 .envelope-right {
   z-index: 3;
+  -webkit-clip-path: polygon(100% 0, 44% 54%, 100% 100%);
   clip-path: polygon(100% 0, 44% 54%, 100% 100%);
   background: #d8899e;
 }
 
 .envelope-front {
   z-index: 3;
+  -webkit-clip-path: polygon(0 100%, 50% 36%, 100% 100%);
   clip-path: polygon(0 100%, 50% 36%, 100% 100%);
   border-radius: 0 0 11px 11px;
   background: #e39aac;
@@ -2243,17 +2734,17 @@ main {
   box-shadow: 0 7px 15px rgba(104, 37, 57, 0.25), inset 0 0 0 2px rgba(255, 255, 255, 0.12);
   cursor: pointer;
   transform: translate(-50%, -50%);
-  transition: scale 0.25s ease, opacity 0.35s ease, background 0.25s ease;
+  transition: transform 0.25s ease, opacity 0.35s ease, background 0.25s ease;
 }
 
 .wax-seal:hover {
-  scale: 1.09;
+  transform: translate(-50%, -50%) scale(1.09);
   background: #b84767;
 }
 
 .wax-seal.is-open {
   opacity: 0.78;
-  scale: 0.86;
+  transform: translate(-50%, -50%) scale(0.86);
 }
 
 .handwritten {
@@ -2498,6 +2989,7 @@ main {
   gap: 20px;
   padding-top: 27px;
   padding-bottom: 125px;
+  padding-bottom: calc(125px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid rgba(255, 255, 255, 0.11);
   color: rgba(255, 244, 246, 0.4);
   font-size: 8px;
@@ -2531,7 +3023,9 @@ main {
 .music-player {
   position: fixed;
   right: 22px;
+  right: calc(22px + env(safe-area-inset-right, 0px));
   bottom: 22px;
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
   z-index: 60;
   width: 410px;
   min-height: 112px;
@@ -2677,14 +3171,33 @@ main {
 
 .track-timeline input {
   width: 100%;
-  height: 3px;
+  height: 24px;
   display: block;
   margin: 0;
+  padding: 0;
+  border: 0;
   border-radius: 99px;
   outline: none;
+  -webkit-appearance: none;
   appearance: none;
-  background: linear-gradient(to right, var(--rose) 0 var(--progress), #e7d5da var(--progress) 100%);
+  background: linear-gradient(to right, var(--rose) 0 var(--progress), #e7d5da var(--progress) 100%) center / 100% 3px no-repeat;
   cursor: pointer;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.track-timeline input::-webkit-slider-runnable-track {
+  width: 100%;
+  height: 3px;
+  border-radius: 99px;
+  background: transparent;
+}
+
+.track-timeline input::-moz-range-track {
+  width: 100%;
+  height: 3px;
+  border-radius: 99px;
+  background: transparent;
 }
 
 .track-timeline input:disabled {
@@ -2693,28 +3206,40 @@ main {
 }
 
 .track-timeline input::-webkit-slider-thumb {
-  width: 8px;
-  height: 8px;
+  width: 14px;
+  height: 14px;
+  margin-top: -5.5px;
   border: 0;
   border-radius: 50%;
+  -webkit-appearance: none;
   appearance: none;
   background: var(--rose);
-  opacity: 0;
-  transition: opacity 0.2s ease;
+  box-shadow: 0 1px 5px rgba(91, 45, 60, 0.2);
+  opacity: 1;
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
 .track-timeline input::-moz-range-thumb {
-  width: 8px;
-  height: 8px;
+  width: 14px;
+  height: 14px;
   border: 0;
   border-radius: 50%;
   background: var(--rose);
-  opacity: 0;
+  box-shadow: 0 1px 5px rgba(91, 45, 60, 0.2);
+  opacity: 1;
 }
 
 .track-timeline input:hover::-webkit-slider-thumb,
-.track-timeline input:hover::-moz-range-thumb {
+.track-timeline input:hover::-moz-range-thumb,
+.track-timeline input:focus-visible::-webkit-slider-thumb,
+.track-timeline input:focus-visible::-moz-range-thumb {
   opacity: 1;
+  transform: scale(1.12);
+}
+
+.track-timeline input:focus-visible {
+  outline: 2px solid var(--rose);
+  outline-offset: 4px;
 }
 
 .time-label {
@@ -2768,7 +3293,9 @@ main {
 .music-fab {
   position: fixed;
   right: 24px;
+  right: calc(24px + env(safe-area-inset-right, 0px));
   bottom: 24px;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   z-index: 60;
   width: 54px;
   height: 54px;
@@ -2824,16 +3351,19 @@ main {
   border-radius: 2px;
 }
 
-/* Skip painting below-the-fold sections until they are needed. */
+/* Skip painting below-the-fold sections on desktop; avoid WebKit touch/anchor bugs. */
 @supports (content-visibility: auto) {
-  .names-section,
-  .photo-section,
-  .collage-section,
-  .reasons-section,
-  .letter-section,
-  .finale {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 700px;
+  @media (hover: hover) and (pointer: fine) {
+    .names-section,
+    .photo-section,
+    .collage-section,
+    .poems-section,
+    .reasons-section,
+    .letter-section,
+    .finale {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 700px;
+    }
   }
 }
 
@@ -3125,7 +3655,7 @@ html[data-theme='dark'] .player-close {
 }
 
 html[data-theme='dark'] .track-timeline input {
-  background: linear-gradient(to right, var(--rose) 0 var(--progress), #4b3542 var(--progress) 100%);
+  background: linear-gradient(to right, var(--rose) 0 var(--progress), #4b3542 var(--progress) 100%) center / 100% 3px no-repeat;
 }
 
 html[data-theme='dark'] .player-toggle {
@@ -3222,6 +3752,7 @@ html[data-theme='dark'] ::selection {
 @media (max-width: 1100px) {
   .section-shell {
     width: min(1240px, calc(100% - 48px));
+    width: min(1240px, calc(100% - 48px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
   }
 
   .main-nav {
@@ -3291,6 +3822,7 @@ html[data-theme='dark'] ::selection {
     min-height: auto;
     grid-template-columns: 1fr;
     padding-top: 135px;
+    padding-top: calc(135px + env(safe-area-inset-top, 0px));
     padding-bottom: 85px;
   }
 
@@ -3362,10 +3894,12 @@ html[data-theme='dark'] ::selection {
 @media (max-width: 640px) {
   .section-shell {
     width: calc(100% - 32px);
+    width: calc(100% - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
   }
 
   .site-header {
     width: calc(100% - 32px);
+    width: calc(100% - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
     height: 88px;
   }
 
@@ -3399,6 +3933,7 @@ html[data-theme='dark'] ::selection {
   .hero {
     display: block;
     padding-top: 116px;
+    padding-top: calc(116px + env(safe-area-inset-top, 0px));
     padding-bottom: 65px;
   }
 
@@ -3671,14 +4206,18 @@ html[data-theme='dark'] ::selection {
     align-items: center;
     gap: 15px;
     padding: 27px 20px 135px;
+    padding-bottom: calc(135px + env(safe-area-inset-bottom, 0px));
     line-height: 1.7;
     text-align: center;
   }
 
   .music-player {
     right: 10px;
+    right: calc(10px + env(safe-area-inset-right, 0px));
     bottom: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     left: 10px;
+    left: calc(10px + env(safe-area-inset-left, 0px));
     width: auto;
     min-height: 88px;
     grid-template-columns: 56px minmax(0, 1fr) auto;
@@ -3716,7 +4255,9 @@ html[data-theme='dark'] ::selection {
 
   .music-fab {
     right: 16px;
+    right: calc(16px + env(safe-area-inset-right, 0px));
     bottom: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -3748,6 +4289,46 @@ html[data-theme='dark'] ::selection {
 
   .track-label > span:first-child {
     font-size: 6px;
+  }
+}
+
+/* iOS and other touch devices do not have a reliable hover state. */
+@media (pointer: coarse) {
+  .theme-button,
+  .sound-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .player-toggle {
+    width: 44px;
+    height: 44px;
+  }
+
+  .player-close {
+    width: 44px;
+    height: 44px;
+  }
+
+  .text-button,
+  .photo-link,
+  .site-footer a {
+    min-height: 44px;
+  }
+
+  .track-timeline input {
+    height: 44px;
+  }
+
+  .track-timeline input::-webkit-slider-thumb {
+    width: 20px;
+    height: 20px;
+    margin-top: -8.5px;
+  }
+
+  .track-timeline input::-moz-range-thumb {
+    width: 20px;
+    height: 20px;
   }
 }
 

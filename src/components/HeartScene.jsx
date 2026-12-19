@@ -494,18 +494,22 @@ export default function HeartScene() {
       if (reduceMotion || !isVisible) renderer.render(scene, camera);
     };
 
-    const resizeObserver = new ResizeObserver(resize);
-    resizeObserver.observe(container);
+    const resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
+    if (resizeObserver) resizeObserver.observe(container);
+    else window.addEventListener('resize', resize, { passive: true });
     resize();
     updateMiniHearts(0);
     renderer.render(scene, camera);
 
-    const visibilityObserver = new IntersectionObserver(([entry]) => {
-      isVisible = entry.isIntersecting;
-      if (isVisible) startAnimation();
-      else stopAnimation();
-    }, { rootMargin: '120px' });
-    visibilityObserver.observe(container);
+    const visibilityObserver = typeof IntersectionObserver === 'function'
+      ? new IntersectionObserver(([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible) startAnimation();
+        else stopAnimation();
+      }, { rootMargin: '120px' })
+      : null;
+    if (visibilityObserver) visibilityObserver.observe(container);
+    else isVisible = true;
 
     const handleDocumentVisibility = () => {
       if (document.hidden) stopAnimation();
@@ -513,15 +517,24 @@ export default function HeartScene() {
     };
     document.addEventListener('visibilitychange', handleDocumentVisibility);
 
+    const handleContextLost = (event) => {
+      event.preventDefault();
+      stopAnimation();
+      setFailed(true);
+    };
+    renderer.domElement.addEventListener('webglcontextlost', handleContextLost);
+
     if (reduceMotion) renderer.render(scene, camera);
     else startAnimation();
 
     return () => {
       stopAnimation();
       if (pointerFrame !== null) cancelAnimationFrame(pointerFrame);
-      visibilityObserver.disconnect();
-      resizeObserver.disconnect();
+      if (visibilityObserver) visibilityObserver.disconnect();
+      if (resizeObserver) resizeObserver.disconnect();
+      window.removeEventListener('resize', resize);
       document.removeEventListener('visibilitychange', handleDocumentVisibility);
+      renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
       container.removeEventListener('pointermove', handlePointerMove);
       container.removeEventListener('pointerleave', handlePointerLeave);
 
@@ -545,7 +558,7 @@ export default function HeartScene() {
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, []);
+  }, [failed]);
 
   if (failed) {
     return (
