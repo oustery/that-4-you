@@ -20,6 +20,57 @@ npm run build
 npm run preview
 ```
 
+## Статистика и `/admin`
+
+На главной странице после рендера отправляется один анонимный `page_view` в `POST /api/analytics/track`. Открытие `/admin` не создаёт визит. Панель доступна по прямому адресу `/admin` и содержит:
+
+- общее число визитов, уникальных посетителей, вернувшихся посетителей и стран;
+- периоды 7/30/90/365 дней, SVG-графики по дням, устройства, браузеры и страны;
+- журнал последних 50 визитов с временем, приблизительной страной, устройством, браузером/ОС, страницей и признаком возвращения.
+
+«Посетитель» — это случайный ID в `localStorage`, а не подтверждённое имя или аккаунт. `sessionStorage` хранит случайный ID вкладки. После очистки данных браузера, в инкогнито или на другом устройстве один и тот же человек может выглядеть как новый посетитель. В журнале raw ID дополнительно заменяется псевдонимом вида `Гость A1B2C3`.
+
+Сохраняются только время, случайные ID, pathname без query/hash, тип устройства, браузер, ОС, приблизительный ISO-код страны и признак возвращения. **Сырые IP, User-Agent, referrer, имена, email, точные координаты и query-параметры не сохраняются.** Страна определяется на сервере из `x-vercel-ip-country`; клиентское поле страны игнорируется. VPN и мобильные сети могут искажать страну.
+
+### Быстрый локальный режим
+
+Локально можно попробовать интерфейс без Supabase. Скопируй `.env.example` в `.env.local` и укажи:
+
+```dotenv
+ANALYTICS_STORAGE=memory
+ADMIN_PASSWORD=replace-with-a-long-local-password
+ADMIN_SESSION_SECRET=replace-with-a-random-local-secret
+ANALYTICS_ALLOW_TEST_HEADERS=false
+ANALYTICS_ALLOW_TEST_RESET=false
+```
+
+Затем запусти `npm run dev` и открой `/admin`. Memory-режим не имеет пароля по умолчанию; данные хранятся только в процессе, ограничены последними 10 000 событями и исчезают после перезапуска. На Vercel memory-режим заблокирован, если явно не задать `ALLOW_MEMORY_ANALYTICS=true` (для production это не рекомендуется).
+
+Vite загружает `.env.local` для локальных API handlers; реальные environment-переменные имеют приоритет. `.env*` игнорируются Git, кроме безопасного `.env.example`.
+
+### Production: Supabase + Vercel
+
+1. Создай проект Supabase и выполни весь файл [`supabase/migrations/20261218000000_analytics.sql`](supabase/migrations/20261218000000_analytics.sql) в **SQL Editor**. Миграция создаёт таблицу, индексы, RLS без публичных политик и две functions: запись визита и агрегацию. Право `EXECUTE` есть только у `service_role`; анонимный ключ не может читать журнал.
+2. В **Vercel → Settings → Environment Variables** добавь для Production (и Preview, если нужна отдельная статистика):
+
+| Переменная | Назначение |
+| --- | --- |
+| `SUPABASE_URL` | URL проекта Supabase. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only service-role key. Вместо неё поддерживается `SUPABASE_SECRET_KEY` для нового server secret формата. |
+| `ADMIN_PASSWORD` | Пароль для `/admin`; обязательный, без значения вход закрыт. |
+| `ADMIN_SESSION_SECRET` | Рекомендуемый отдельный случайный секрет не короче 32 байт. Без него ключ сессии выводится из пароля. |
+| `ADMIN_SESSION_HOURS` | Необязательный срок cookie, по умолчанию 8 часов (от 1 до 168). |
+| `ANALYTICS_STORAGE` | Необязательно: `supabase`; режим также выбирается автоматически при наличии URL и key. |
+| `ANALYTICS_ENABLED` | `false` полностью отключает запись новых визитов. |
+
+3. Redeploy проект. Vercel автоматически публикует Functions из `api/`, а `vercel.json` содержит direct rewrite `/admin → /index.html` и обычную Vite-сборку. Секреты нельзя называть с префиксом `VITE_`: такой ключ попадёт в браузерный bundle. Если секрет уже был кому-то отправлен или попал в репозиторий, перевыпусти его.
+
+После деплоя открой главную страницу, затем `/admin`, войди с `ADMIN_PASSWORD` и проверь новый визит. Вход использует server-side проверку, HTTP-only `SameSite=Strict` cookie и повторную проверку подписи на каждом stats-запросе. Повторные неудачные попытки временно ограничиваются (best-effort limit на instance, не распределённый rate limiter).
+
+### Приватность и хранение
+
+Выбор anonymous-сбора без cookie-баннера **не является гарантией юридического соответствия**: требования зависят от страны посетителя и используются ли случайные ID как персональные данные. Проверь применимые правила и при необходимости добавь уведомление/выбор. Автоматического удаления старых событий сейчас нет; срок retention нужно настроить отдельно в Supabase под свою политику. Отключить новый сбор можно через `ANALYTICS_ENABLED=false`.
+
 ## Тесты
 
 ```bash
@@ -28,7 +79,7 @@ npx playwright install chromium
 npm test
 ```
 
-`npm test` последовательно запускает быстрые Node-тесты данных и ассетов, production-сборку и Playwright-тесты против неё. Браузерные сценарии выполняются в desktop и mobile Chromium: проверяются якоря и тексты, загрузка изображений, сохранение темы, аккордеон, письмо, confetti и reduced-motion, настоящий MP3 (play/pause/seek), адаптивный overflow, WebGL-fallback и Observer-polyfill’ы.
+`npm test` последовательно запускает быстрые Node-тесты данных, ассетов и analytics, production-сборку и Playwright-тесты против неё. Браузерные сценарии выполняются в desktop и mobile Chromium: проверяются якоря и тексты, загрузка изображений, сохранение темы, аккордеон, письмо, confetti и reduced-motion, настоящий MP3 (play/pause/seek), адаптивный overflow, WebGL-fallback, Observer-polyfill’ы, минимальный analytics payload, returning visitor, вход/выход из `/admin`, HTTP-only сессия, агрегаты и журнал. Для тестов Playwright сам задаёт isolated memory-режим, вымышленный пароль и local-only reset flag; реальный Supabase не нужен. Живое подключение к твоему проекту Supabase эти тесты не проверяют.
 
 Отдельные команды:
 
@@ -78,7 +129,10 @@ npx playwright test --ui
 - build command: `npm run build`;
 - output directory: `dist`;
 - immutable-кэширование для собранных assets;
-- отдельная политика кэша для audio.
+- отдельная политика кэша для audio;
+- serverless Functions для analytics/admin и rewrite для прямого открытия `/admin`.
+
+Переменные Supabase и административного доступа описаны в разделе **«Статистика и `/admin`"** выше.
 
 ### Через dashboard
 
