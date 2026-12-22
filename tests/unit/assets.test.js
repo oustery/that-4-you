@@ -28,3 +28,12 @@ test('the application entry point and production config are present', () => {
     assert.ok(statSync(new URL(path, rootUrl)).size > 0, `${path} is missing`);
   }
 });
+
+test('Vercel cleanUrls uses a valid SPA fallback for the admin route', () => {
+  const config = JSON.parse(readFileSync(asset('vercel.json'), 'utf8'));
+  const adminRewrite = config.rewrites.find((rewrite) => rewrite.source === '/admin');
+  assert.ok(adminRewrite, 'the /admin rewrite is missing');
+  assert.equal(config.cleanUrls, true);
+  assert.equal(adminRewrite.destination, '/', 'cleanUrls requires the extensionless SPA fallback');
+  assert.ok(config.rewrites.every((rewrite) => !rewrite.destination.endsWith('.html')));
+});

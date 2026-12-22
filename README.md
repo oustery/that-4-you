@@ -63,7 +63,7 @@ Vite загружает `.env.local` для локальных API handlers; р�
 | `ANALYTICS_STORAGE` | Необязательно: `supabase`; режим также выбирается автоматически при наличии URL и key. |
 | `ANALYTICS_ENABLED` | `false` полностью отключает запись новых визитов. |
 
-3. Redeploy проект. Vercel автоматически публикует Functions из `api/`, а `vercel.json` содержит direct rewrite `/admin → /index.html` и обычную Vite-сборку. Секреты нельзя называть с префиксом `VITE_`: такой ключ попадёт в браузерный bundle. Если секрет уже был кому-то отправлен или попал в репозиторий, перевыпусти его.
+3. Redeploy проект. Vercel автоматически публикует Functions из `api/`, а `vercel.json` содержит direct rewrite `/admin → /` и обычную Vite-сборку. При `cleanUrls: true` fallback именно `/`, а не `/index.html`: иначе Vercel может вернуть `NOT_FOUND` на прямом открытии `/admin`. Секреты нельзя называть с префиксом `VITE_`: такой ключ попадёт в браузерный bundle. Если секрет уже был кому-то отправлен или попал в репозиторий, перевыпусти его.
 
 После деплоя открой главную страницу, затем `/admin`, войди с `ADMIN_PASSWORD` и проверь новый визит. Вход использует server-side проверку, HTTP-only `SameSite=Strict` cookie и повторную проверку подписи на каждом stats-запросе. Повторные неудачные попытки временно ограничиваются (best-effort limit на instance, не распределённый rate limiter).
 
