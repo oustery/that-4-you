@@ -53,5 +53,15 @@ export default defineConfig({
     url: 'http://127.0.0.1:4173',
     reuseExistingServer: !process.env.CI,
     timeout: 30_000,
+    env: {
+      VERCEL: '',
+      ANALYTICS_STORAGE: 'memory',
+      ANALYTICS_ENABLED: 'true',
+      ANALYTICS_ALLOW_TEST_HEADERS: 'true',
+      ANALYTICS_ALLOW_TEST_RESET: 'true',
+      ADMIN_PASSWORD: 'playwright-admin-password',
+      ADMIN_SESSION_SECRET: 'playwright-only-session-secret-not-for-production',
+      ADMIN_SESSION_HOURS: '1',
+    },
   },
 });

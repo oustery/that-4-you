@@ -9,6 +9,8 @@ export async function activate(locator, mobile) {
 
 export async function openPlayer(page, mobile) {
   const player = page.locator('.music-player');
+  // The route-level lazy chunk may not have rendered immediately after `load`.
+  await page.locator('.music-player, .music-fab').first().waitFor({ state: 'visible' });
   if (!await player.isVisible()) {
     await activate(page.locator('.music-fab'), mobile);
   }
