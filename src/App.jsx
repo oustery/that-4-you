@@ -22,6 +22,7 @@ import Celebration from './components/Celebration.jsx';
 import PhotoStory from './components/PhotoStory.jsx';
 import MemoryCollage from './components/MemoryCollage.jsx';
 import Poems from './components/Poems.jsx';
+import Songs from './components/Songs.jsx';
 import useTheme from './hooks/useTheme.js';
 
 const HeartScene = lazy(() => import('./components/HeartScene.jsx'));
@@ -258,11 +259,13 @@ const MemoAmbientBackground = memo(AmbientBackground);
 const MemoPhotoStory = memo(PhotoStory);
 const MemoMemoryCollage = memo(MemoryCollage);
 const MemoPoems = memo(Poems);
+const MemoSongs = memo(Songs);
 
 export default function App() {
   const reduceMotion = useReducedMotion();
   const { theme, toggleTheme } = useTheme();
   const audioRef = useRef(null);
+  const songsPauseRef = useRef(null);
   const burstId = useRef(0);
   const timersRef = useRef([]);
   const userPausedRef = useRef(false);
@@ -278,7 +281,9 @@ export default function App() {
   const [loveNote, setLoveNote] = useState(0);
 
   useEffect(() => {
-    const startAfterGesture = () => {
+    const startAfterGesture = (event) => {
+      // The first click may belong to a song card in #songs; that track owns the audio.
+      if (event.target instanceof Element && event.target.closest('#songs')) return;
       const audio = audioRef.current;
       if (audio && audio.paused && !userPausedRef.current) {
         audio.play().catch(() => {});
@@ -293,6 +298,13 @@ export default function App() {
     timersRef.current.forEach((timer) => window.clearTimeout(timer));
   }, []);
 
+  const pauseBackgroundMusic = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    userPausedRef.current = true;
+    if (!audio.paused) audio.pause();
+  }, []);
+
   const toggleMusic = useCallback(async () => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -301,6 +313,7 @@ export default function App() {
 
     if (audio.paused) {
       userPausedRef.current = false;
+      songsPauseRef.current?.();
       try {
         await audio.play();
       } catch {
@@ -355,6 +368,7 @@ export default function App() {
 
       <audio
         ref={audioRef}
+        className="background-audio"
         src="/audio/nemereno.mp3"
         preload="none"
         loop
@@ -378,6 +392,7 @@ export default function App() {
           <a href="#names">Твои имена</a>
           <a href="#photo">Твоя фотография</a>
           <a href="#poems">Стихи</a>
+          <a href="#songs">Песни</a>
           <a href="#reasons">За что я люблю</a>
           <a href="#letter">Письмо</a>
         </nav>
@@ -575,6 +590,7 @@ export default function App() {
         <MemoPhotoStory />
         <MemoMemoryCollage />
         <MemoPoems />
+        <MemoSongs onBeforePlay={pauseBackgroundMusic} pauseRef={songsPauseRef} />
 
         <section className="reasons-section" id="reasons" aria-labelledby="reasons-title">
           <div className="section-shell reasons-layout">

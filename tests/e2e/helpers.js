@@ -24,7 +24,7 @@ export async function expectNoHorizontalOverflow(page) {
 }
 
 export async function waitForAudioMetadata(page) {
-  await expect.poll(() => page.locator('audio').evaluate((audio) => (
+  await expect.poll(() => page.locator('.background-audio').evaluate((audio) => (
     Number.isFinite(audio.duration) && audio.duration > 0
   )), { timeout: 15_000 }).toBe(true);
 }

@@ -62,7 +62,7 @@ test('the real MP3 plays, pauses, seeks and resumes', async ({ page }, testInfo)
   await page.goto('/');
   const mobile = isMobileProject(testInfo);
   await openPlayer(page, mobile);
-  const audio = page.locator('audio');
+  const audio = page.locator('.background-audio');
   await expect(audio).toHaveAttribute('src', '/audio/nemereno.mp3');
 
   // Opening the mobile player is itself the first gesture and may unlock audio.
@@ -100,6 +100,44 @@ test('the real MP3 plays, pauses, seeks and resumes', async ({ page }, testInfo)
   await expect.poll(() => audio.evaluate((element) => !element.paused && element.currentTime > 60), { timeout: 15_000 }).toBe(true);
   await activate(pause, mobile);
   await expect(play).toBeVisible();
+});
+
+test('a section song plays for real and coordinates with the background track', async ({ page }, testInfo) => {
+  await page.goto('/');
+  const mobile = isMobileProject(testInfo);
+  const songsAudio = page.locator('.songs-audio');
+  const backgroundAudio = page.locator('.background-audio');
+  const toggle = page.locator('.song-card[data-song-id="vydykhay"] .song-toggle');
+
+  await toggle.scrollIntoViewIfNeeded();
+  await activate(toggle, mobile);
+  await expect(toggle).toHaveAttribute('aria-label', 'Поставить на паузу «Выдыхай»');
+  // The first click belongs to the section, so the background track stays silent.
+  await expect.poll(() => backgroundAudio.evaluate((element) => element.paused)).toBe(true);
+  expect(await songsAudio.evaluate((element) => decodeURIComponent(new URL(element.src).pathname))).toBe('/audio/Выдыхай.mp3');
+  await expect.poll(() => songsAudio.evaluate((element) => (
+    Number.isFinite(element.duration) && element.duration > 60
+  )), { timeout: 15_000 }).toBe(true);
+  await expect.poll(() => songsAudio.evaluate((element) => !element.paused && element.currentTime > 0), { timeout: 15_000 }).toBe(true);
+  await expect(page.locator('.song-card[data-song-id="vydykhay"]')).toHaveClass(/is-playing/);
+
+  await activate(toggle, mobile);
+  await expect(toggle).toHaveAttribute('aria-label', 'Включить песню «Выдыхай»');
+  await expect.poll(() => songsAudio.evaluate((element) => element.paused)).toBe(true);
+
+  // The header sound button takes over: the section stays paused.
+  await activate(page.locator('.sound-button'), mobile);
+  await waitForAudioMetadata(page);
+  await expect.poll(() => backgroundAudio.evaluate((element) => !element.paused && element.currentTime > 0), { timeout: 15_000 }).toBe(true);
+  await expect.poll(() => songsAudio.evaluate((element) => element.paused)).toBe(true);
+
+  // Starting the section song pauses the background track in return.
+  await activate(toggle, mobile);
+  await expect.poll(() => songsAudio.evaluate((element) => !element.paused && element.currentTime > 0), { timeout: 15_000 }).toBe(true);
+  await expect.poll(() => backgroundAudio.evaluate((element) => element.paused)).toBe(true);
+
+  await activate(toggle, mobile);
+  await expect.poll(() => songsAudio.evaluate((element) => element.paused)).toBe(true);
 });
 
 test('confetti is created for a celebration and cleaned up after the burst', async ({ page }, testInfo) => {
@@ -234,7 +272,7 @@ test('small mobile and landscape viewports have no horizontal overflow', async (
     await page.goto('/');
     await expect(page.locator('.hero-title')).toBeVisible();
     await expectNoHorizontalOverflow(page);
-    for (const id of ['names', 'photo', 'collage', 'poems', 'reasons', 'letter']) {
+    for (const id of ['names', 'photo', 'collage', 'poems', 'songs', 'reasons', 'letter']) {
       await page.locator(`#${id}`).scrollIntoViewIfNeeded();
       await expectNoHorizontalOverflow(page);
     }
