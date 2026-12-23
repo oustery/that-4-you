@@ -92,7 +92,7 @@ npx playwright test --ui
 
 ## Фотография, обложка и тема
 
-- Фотография Вики находится в `public/images/vika.webp` и показана в отдельном блоке `PhotoStory`.
+- Основная фотография Вики находится в `public/images/vika.webp`. Ещё пять оптимизированных WebP-кадров — в `public/images/memory-01.webp`–`memory-05.webp`; их metadata и порядок заданы в `src/data/photos.js`, а адаптивная галерея с ленивой загрузкой находится в `PhotoStory`.
 - Обложка плеера: `public/images/nemereno-cover.webp`.
 - Бумажный фотоколлаж с оригинальными газетными и книжными вырезками: `src/components/MemoryCollage.jsx`.
 - Кнопка с солнцем/луной в шапке переключает светлую и тёмную темы. Выбор сохраняется в `localStorage` под ключом `vika-theme`; без сохранённого выбора используется системная тема.
@@ -110,7 +110,7 @@ npx playwright test --ui
 
 ## Стихи и совместимость с iOS
 
-- Четыре полных текста находятся в `src/data/poems.js`; компонент `src/components/Poems.jsx` сохраняет языки, строфы и переносы строк. Якоря `#poem-1`–`#poem-4` доступны из навигации внутри секции, включая мобильные экраны.
+- Семь полных текстов находятся в `src/data/poems.js`; компонент `src/components/Poems.jsx` сохраняет языки, строфы, переносы строк и отдельную подпись `~ ilv` у седьмого стихотворения. Счётчики и навигация строятся по массиву `POEMS`; якоря `#poem-1`–`#poem-7` доступны на desktop и мобильных экранах.
 - В `index.html` включён `viewport-fit=cover`; fixed-плеер и контент учитывают `env(safe-area-inset-*)`.
 - Для WebKit добавлены `-webkit-backdrop-filter`, `-webkit-clip-path`, `-webkit-appearance` и 3D-префиксы, fallback для `100svh`/`overflow: clip`, а также увеличенные touch-зоны и видимый thumb у range. В `vite.config.js` задан CSS target `safari14`/`ios14`, чтобы нужные fallback’и сохранялись после production-минификации.
 - Автоматическое разблокирование аудио использует доверенный `click`; явные play/pause и seek остаются доступны. `prefers-reduced-motion` сохранён.
