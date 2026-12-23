@@ -1185,6 +1185,185 @@ main {
   transform: translate(3px, -3px);
 }
 
+.memory-gallery {
+  margin-top: 72px;
+}
+
+.memory-gallery-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  margin-bottom: 30px;
+}
+
+.memory-gallery-heading h3 {
+  margin: 15px 0 0;
+  font-family: 'Cormorant Variable', Georgia, serif;
+  font-size: 46px;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+.memory-gallery-heading h3 em {
+  color: var(--rose);
+  font-weight: 400;
+}
+
+.memory-gallery-heading > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+  text-align: right;
+}
+
+.memory-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 28px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.memory-photo {
+  grid-column: span 2;
+  min-width: 0;
+}
+
+.memory-photo:nth-child(4) {
+  grid-column: 2 / span 2;
+}
+
+.memory-photo:nth-child(5) {
+  grid-column: 4 / span 2;
+}
+
+.memory-photo figure {
+  margin: 0;
+}
+
+.memory-photo-frame {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: rgba(255, 252, 250, 0.82);
+  box-shadow: 0 18px 45px rgba(91, 45, 60, 0.09);
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+
+.memory-photo-frame img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.memory-photo:hover .memory-photo-frame {
+  transform: translateY(-5px);
+  box-shadow: 0 24px 55px rgba(91, 45, 60, 0.14);
+}
+
+.memory-photo-number {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 50%;
+  color: #fff8f6;
+  background: rgba(45, 28, 36, 0.48);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  font-family: 'Cormorant Variable', Georgia, serif;
+  font-size: 17px;
+}
+
+.memory-photo figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 13px;
+  color: var(--muted);
+  font-family: 'Caveat Variable', cursive;
+  font-size: 23px;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.memory-photo figcaption svg {
+  flex-shrink: 0;
+  color: var(--rose);
+}
+
+@media (max-width: 1050px) {
+  .memory-gallery {
+    margin-top: 56px;
+  }
+
+  .memory-gallery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px 20px;
+  }
+
+  .memory-photo,
+  .memory-photo:nth-child(4),
+  .memory-photo:nth-child(5) {
+    grid-column: auto;
+  }
+
+  .memory-photo:last-child {
+    grid-column: 1 / -1;
+    width: calc(50% - 10px);
+    justify-self: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .memory-gallery {
+    margin-top: 48px;
+  }
+
+  .memory-gallery-heading {
+    display: block;
+    margin-bottom: 24px;
+  }
+
+  .memory-gallery-heading h3 {
+    font-size: 38px;
+  }
+
+  .memory-gallery-heading > p {
+    margin-top: 16px;
+    text-align: left;
+  }
+
+  .memory-gallery-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+
+  .memory-photo,
+  .memory-photo:nth-child(4),
+  .memory-photo:nth-child(5),
+  .memory-photo:last-child {
+    grid-column: 1;
+    width: 100%;
+    max-width: 520px;
+    justify-self: center;
+  }
+
+  .memory-photo-frame {
+    border-radius: 18px;
+  }
+}
+
 @media (max-width: 1100px) {
   .photo-content {
     padding: 44px;
@@ -2112,6 +2291,21 @@ main {
   grid-row: 3;
 }
 
+.poem-card-5 {
+  grid-column: 1;
+  grid-row: 4;
+}
+
+.poem-card-6 {
+  grid-column: 2;
+  grid-row: 4;
+}
+
+.poem-card-7 {
+  grid-column: 1 / -1;
+  grid-row: 5;
+}
+
 .poem-card-mark {
   position: absolute;
   top: -12px;
@@ -2199,16 +2393,27 @@ main {
   font-size: 20px;
 }
 
-.poem-card-4 .poem-stanzas {
+.poem-card-4 .poem-stanzas,
+.poem-card-7 .poem-stanzas {
   -webkit-column-count: 2;
   column-count: 2;
   -webkit-column-gap: 46px;
   column-gap: 46px;
 }
 
-.poem-card-4 .poem-stanza {
+.poem-card-4 .poem-stanza,
+.poem-card-7 .poem-stanza {
   break-inside: avoid;
   -webkit-column-break-inside: avoid;
+}
+
+.poem-attribution {
+  margin: 22px 0 0;
+  color: var(--poem-accent);
+  font-family: 'Caveat Variable', cursive;
+  font-size: 25px;
+  line-height: 1;
+  text-align: right;
 }
 
 .poem-card-footer {
@@ -2315,12 +2520,16 @@ html[data-theme='dark'] .poem-card:hover {
   .poem-card-1,
   .poem-card-2,
   .poem-card-3,
-  .poem-card-4 {
+  .poem-card-4,
+  .poem-card-5,
+  .poem-card-6,
+  .poem-card-7 {
     grid-column: 1;
     grid-row: auto;
   }
 
-  .poem-card-4 .poem-stanzas {
+  .poem-card-4 .poem-stanzas,
+  .poem-card-7 .poem-stanzas {
     display: block;
     -webkit-column-count: 1;
     column-count: 1;
@@ -3565,6 +3774,15 @@ html[data-theme='dark'] .photo-content blockquote {
 
 html[data-theme='dark'] .photo-link:hover {
   color: var(--rose);
+}
+
+html[data-theme='dark'] .memory-photo-frame {
+  background: #211820;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.24);
+}
+
+html[data-theme='dark'] .memory-photo:hover .memory-photo-frame {
+  box-shadow: 0 24px 55px rgba(0, 0, 0, 0.34);
 }
 
 html[data-theme='dark'] .collage-board {

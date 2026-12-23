@@ -11,9 +11,9 @@ test('poem texts match the approved verbatim snapshot', () => {
 });
 
 test('poem ids, languages and stanza counts remain stable', () => {
-  assert.deepEqual(POEMS.map((poem) => poem.id), [1, 2, 3, 4]);
-  assert.deepEqual(POEMS.map((poem) => poem.language), ['ru', 'ru', 'ru', 'be']);
-  assert.deepEqual(POEMS.map((poem) => poem.stanzas.length), [4, 2, 2, 5]);
+  assert.deepEqual(POEMS.map((poem) => poem.id), [1, 2, 3, 4, 5, 6, 7]);
+  assert.deepEqual(POEMS.map((poem) => poem.language), ['ru', 'ru', 'ru', 'be', 'ru', 'ru', 'ru']);
+  assert.deepEqual(POEMS.map((poem) => poem.stanzas.length), [4, 2, 2, 5, 7, 7, 4]);
   assert.equal(new Set(POEMS.map((poem) => poem.id)).size, POEMS.length);
   POEMS.forEach((poem) => assert.ok(poem.navLabel.trim().length > 0));
 });
@@ -31,6 +31,12 @@ test('poem stanzas contain no numbering, separators or accidental empty lines', 
       }
     }
   }
+});
+
+test('the third new poem keeps its attribution separate from the stanzas', () => {
+  assert.equal(POEMS[6].attribution, '~ ilv');
+  assert.ok(POEMS.slice(0, 6).every((poem) => poem.attribution === undefined));
+  assert.ok(POEMS[6].stanzas.every((stanza) => !stanza.includes('~ ilv')));
 });
 
 test('Belarusian orthography is preserved', () => {

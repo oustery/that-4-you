@@ -1,6 +1,15 @@
 import { expect, test } from '@playwright/test';
 import { POEMS } from '../../src/data/poems.js';
+import { MEMORY_PHOTOS } from '../../src/data/photos.js';
 import { activate, expectNoHorizontalOverflow, isMobileProject } from './helpers.js';
+
+async function settleDeferredHeart(page) {
+  // Let the idle-loaded WebGL scene finish before testing unrelated main-thread work.
+  await page.locator('.heart-canvas canvas').waitFor({ state: 'visible', timeout: 60_000 });
+  await page.evaluate(() => new Promise((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(resolve));
+  }));
+}
 
 test('all sections, poems and lazy images render without browser errors', async ({ page }) => {
   const errors = [];
@@ -26,6 +35,7 @@ test('all sections, poems and lazy images render without browser errors', async 
   }
   await expect(page.locator('#names .name-card')).toHaveCount(6);
   await expect(page.locator('.main-nav a')).toHaveCount(5);
+  await expect(page.locator('.memory-photo')).toHaveCount(MEMORY_PHOTOS.length);
 
   const cards = page.locator('.poem-card');
   await expect(cards).toHaveCount(POEMS.length);
@@ -37,6 +47,8 @@ test('all sections, poems and lazy images render without browser errors', async 
     await expect(card.locator('h3')).toContainText(poem.language === 'be' ? 'Верш' : 'Стихотворение');
     await expect(card.locator('h3')).toContainText(`0${poem.id}`);
     expect(await card.locator('.poem-stanza').allTextContents()).toEqual(poem.stanzas);
+    expect(await card.locator('.poem-attribution').allTextContents()).toEqual(poem.attribution ? [poem.attribution] : []);
+    await expect(card.locator('.poem-page')).toHaveText(`${String(poem.id).padStart(2, '0')} / ${String(POEMS.length).padStart(2, '0')}`);
     await expect(page.locator(`.poems-nav a[href="#poem-${poem.id}"]`)).toContainText(poem.navLabel);
   }
 
@@ -45,6 +57,19 @@ test('all sections, poems and lazy images render without browser errors', async 
     const image = images.nth(index);
     await image.scrollIntoViewIfNeeded();
     await expect.poll(() => image.evaluate((element) => element.complete && element.naturalWidth > 0)).toBe(true);
+  }
+
+  for (const [index, photo] of MEMORY_PHOTOS.entries()) {
+    const image = page.locator('.memory-photo img').nth(index);
+    await image.scrollIntoViewIfNeeded();
+    await expect(image).toHaveAttribute('src', photo.src);
+    await expect(image).toHaveAttribute('alt', photo.alt);
+    await expect(image).toHaveAttribute('width', String(photo.width));
+    await expect(image).toHaveAttribute('height', String(photo.height));
+    await expect(image).toHaveAttribute('loading', 'lazy');
+    await expect.poll(() => image.evaluate((element, expected) => (
+      element.complete && element.naturalWidth === expected.width && element.naturalHeight === expected.height
+    ), photo)).toBe(true);
   }
 
   expect(failedResources).toEqual([]);
@@ -77,6 +102,7 @@ test('poem and page anchors navigate to their targets and back to the top', asyn
 
 test('the theme toggle persists its choice and updates the browser theme color', async ({ page }, testInfo) => {
   await page.goto('/');
+  await settleDeferredHeart(page);
   const root = page.locator('html');
   await expect(root).toHaveAttribute('data-theme', 'light');
   const mobile = isMobileProject(testInfo);
@@ -88,6 +114,7 @@ test('the theme toggle persists its choice and updates the browser theme color',
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#171117');
 
   await page.reload();
+  await settleDeferredHeart(page);
   await expect(root).toHaveAttribute('data-theme', 'dark');
   await expect(page.getByRole('button', { name: 'Включить светлую тему' })).toBeVisible();
   await activate(page.getByRole('button', { name: 'Включить светлую тему' }), mobile);
