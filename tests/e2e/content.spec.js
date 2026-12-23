@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { POEMS } from '../../src/data/poems.js';
 import { MEMORY_PHOTOS } from '../../src/data/photos.js';
+import { SONG_GROUPS } from '../../src/data/songs.js';
 import { activate, expectNoHorizontalOverflow, isMobileProject } from './helpers.js';
 
 async function settleDeferredHeart(page) {
@@ -30,11 +31,12 @@ test('all sections, poems and lazy images render without browser errors', async 
   await expect(page.locator('.hero-title')).toContainText('чудо.');
   await expect(page.locator('.hero-description')).toContainText('Здесь — немного моего сердца:');
 
-  for (const id of ['top', 'names', 'photo', 'collage', 'poems', 'reasons', 'letter']) {
+  for (const id of ['top', 'names', 'photo', 'collage', 'poems', 'songs', 'reasons', 'letter']) {
     await expect(page.locator(`#${id}`)).toHaveCount(1);
   }
   await expect(page.locator('#names .name-card')).toHaveCount(6);
-  await expect(page.locator('.main-nav a')).toHaveCount(5);
+  await expect(page.locator('.main-nav a')).toHaveCount(6);
+  await expect(page.locator('.main-nav a[href="#songs"]')).toHaveCount(1);
   await expect(page.locator('.memory-photo')).toHaveCount(MEMORY_PHOTOS.length);
 
   const cards = page.locator('.poem-card');
@@ -50,6 +52,26 @@ test('all sections, poems and lazy images render without browser errors', async 
     expect(await card.locator('.poem-attribution').allTextContents()).toEqual(poem.attribution ? [poem.attribution] : []);
     await expect(card.locator('.poem-page')).toHaveText(`${String(poem.id).padStart(2, '0')} / ${String(POEMS.length).padStart(2, '0')}`);
     await expect(page.locator(`.poems-nav a[href="#poem-${poem.id}"]`)).toContainText(poem.navLabel);
+  }
+
+  const groups = page.locator('.song-group');
+  await expect(groups).toHaveCount(SONG_GROUPS.length);
+  await expect(page.locator('#songs .songs-audio')).toHaveCount(1);
+  for (const [index, group] of SONG_GROUPS.entries()) {
+    const node = groups.nth(index);
+    await expect(node.locator('h3')).toHaveText(group.label);
+    await expect(node.locator('.song-group-note')).toContainText(group.note);
+    const cards = node.locator('.song-card');
+    await expect(cards).toHaveCount(group.songs.length);
+    for (const [songIndex, song] of group.songs.entries()) {
+      const card = cards.nth(songIndex);
+      await expect(card).toHaveAttribute('data-song-id', song.id);
+      await expect(card).toHaveAttribute('data-src', song.src);
+      await expect(card.locator('.song-artist')).toHaveText(song.artist);
+      await expect(card.locator('.song-title')).toHaveText(song.title);
+      await expect(card.locator('.song-toggle')).toHaveAttribute('aria-label', `Включить песню «${song.title}»`);
+      await expect(card.locator('.song-status')).toHaveText('нажми, чтобы послушать');
+    }
   }
 
   const images = page.locator('img');
