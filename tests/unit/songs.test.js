@@ -33,6 +33,24 @@ test('the four songs match the requested artists and titles', () => {
   assert.deepEqual(SONG_GROUPS.map((group) => group.songs.length), [1, 2, 1]);
 });
 
+test('every song has a WebP cover with complete metadata', () => {
+  const covers = [];
+  for (const group of SONG_GROUPS) {
+    for (const song of group.songs) {
+      assert.ok(song.cover.startsWith('/images/'), `${song.id} cover must live in public/images`);
+      const bytes = readFileSync(fromRoot(`public${song.cover}`));
+      assert.ok(bytes.length > 1_000, `${song.cover} is empty or truncated`);
+      assert.equal(bytes.subarray(0, 4).toString('ascii'), 'RIFF', `${song.cover} is not a WebP file`);
+      assert.equal(bytes.subarray(8, 12).toString('ascii'), 'WEBP', `${song.cover} is not a WebP file`);
+      assert.ok(Number.isInteger(song.coverWidth) && song.coverWidth > 0, `${song.id} coverWidth is invalid`);
+      assert.ok(Number.isInteger(song.coverHeight) && song.coverHeight > 0, `${song.id} coverHeight is invalid`);
+      assert.ok(song.coverAlt.trim().length > 0, `${song.id} coverAlt is missing`);
+      covers.push(song.cover);
+    }
+  }
+  assert.equal(new Set(covers).size, covers.length, 'cover paths must be unique');
+});
+
 test('every song points to an existing MP3 with an MPEG frame header', () => {
   for (const group of SONG_GROUPS) {
     for (const song of group.songs) {

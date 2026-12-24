@@ -122,7 +122,7 @@ function Songs({ onBeforePlay, pauseRef }) {
               </span>
             </header>
 
-            <div className="song-list">
+            <div className={`song-list${group.songs.length === 1 ? ' song-list--single' : ''}`}>
               {group.songs.map((song) => {
                 const isActive = activeId === song.id;
                 const isPlaying = isActive && playing;
@@ -133,32 +133,44 @@ function Songs({ onBeforePlay, pauseRef }) {
                     data-song-id={song.id}
                     data-src={song.src}
                   >
-                    <div className="song-card-top">
-                      <button
-                        className="song-toggle"
-                        type="button"
-                        onClick={() => toggleSong(song)}
-                        aria-label={labelFor(song)}
-                        aria-pressed={isPlaying}
-                      >
-                        {isPlaying
-                          ? <Pause size={16} fill="currentColor" aria-hidden="true" />
-                          : <Play size={16} fill="currentColor" aria-hidden="true" />}
-                      </button>
-                      <span className="song-artist">{song.artist}</span>
-                      {isActive && (
-                        <span className={`equalizer ${isPlaying ? 'active' : ''}`} aria-hidden="true">
-                          <i /><i /><i />
-                        </span>
-                      )}
-                      {isActive && duration > 0 && (
-                        <span className="song-time">{formatTime(currentTime)} / {formatTime(duration)}</span>
-                      )}
+                    <div className="song-cover">
+                      <img
+                        src={song.cover}
+                        width={song.coverWidth}
+                        height={song.coverHeight}
+                        alt={song.coverAlt}
+                        loading="lazy"
+                        decoding="async"
+                      />
                     </div>
-                    <h4 className="song-title">{song.title}</h4>
-                    <p className="song-status" role="status">{statusFor(song)}</p>
-                    <div className="song-progress" aria-hidden="true">
-                      <i style={{ width: `${isActive ? progress : 0}%` }} />
+                    <div className="song-body">
+                      <div className="song-card-top">
+                        <span className="song-artist">{song.artist}</span>
+                        {isActive && (
+                          <span className={`equalizer ${isPlaying ? 'active' : ''}`} aria-hidden="true">
+                            <i /><i /><i />
+                          </span>
+                        )}
+                        {isActive && duration > 0 && (
+                          <span className="song-time">{formatTime(currentTime)} / {formatTime(duration)}</span>
+                        )}
+                        <button
+                          className="song-toggle"
+                          type="button"
+                          onClick={() => toggleSong(song)}
+                          aria-label={labelFor(song)}
+                          aria-pressed={isPlaying}
+                        >
+                          {isPlaying
+                            ? <Pause size={16} fill="currentColor" aria-hidden="true" />
+                            : <Play size={16} fill="currentColor" aria-hidden="true" />}
+                        </button>
+                      </div>
+                      <h4 className="song-title">{song.title}</h4>
+                      <p className="song-status" role="status">{statusFor(song)}</p>
+                      <div className="song-progress" aria-hidden="true">
+                        <i style={{ width: `${isActive ? progress : 0}%` }} />
+                      </div>
                     </div>
                   </article>
                 );
