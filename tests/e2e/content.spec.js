@@ -71,6 +71,16 @@ test('all sections, poems and lazy images render without browser errors', async 
       await expect(card.locator('.song-title')).toHaveText(song.title);
       await expect(card.locator('.song-toggle')).toHaveAttribute('aria-label', `Включить песню «${song.title}»`);
       await expect(card.locator('.song-status')).toHaveText('нажми, чтобы послушать');
+      const cover = card.locator('.song-cover img');
+      await expect(cover).toHaveAttribute('src', song.cover);
+      await expect(cover).toHaveAttribute('alt', song.coverAlt);
+      await expect(cover).toHaveAttribute('width', String(song.coverWidth));
+      await expect(cover).toHaveAttribute('height', String(song.coverHeight));
+      await expect(cover).toHaveAttribute('loading', 'lazy');
+      await cover.scrollIntoViewIfNeeded();
+      await expect.poll(() => cover.evaluate((element, expected) => (
+        element.complete && element.naturalWidth === expected.coverWidth && element.naturalHeight === expected.coverHeight
+      ), song)).toBe(true);
     }
   }
 

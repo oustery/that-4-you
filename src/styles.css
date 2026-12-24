@@ -2707,8 +2707,12 @@ html[data-theme='dark'] .poem-card:hover {
 
 .song-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
   gap: 18px;
+}
+
+.song-list--single {
+  grid-template-columns: minmax(0, 640px);
 }
 
 .song-card {
@@ -2719,14 +2723,48 @@ html[data-theme='dark'] .poem-card:hover {
   --song-accent: #bd4d6c;
   position: relative;
   isolation: isolate;
+  display: grid;
+  grid-template-columns: 116px minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
   overflow: hidden;
-  padding: 22px 26px 20px;
+  padding: 18px 22px;
   border: 1px solid var(--song-line);
   border-radius: 5px 24px 5px 24px;
   color: var(--song-ink);
   background: var(--song-paper);
   box-shadow: 0 18px 50px rgba(91, 45, 60, 0.055);
   transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.song-cover {
+  position: relative;
+  width: 116px;
+  height: 116px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #17111a;
+  box-shadow: 0 12px 30px rgba(23, 17, 26, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.song-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease, filter 0.35s ease;
+}
+
+.song-card:hover .song-cover img {
+  transform: scale(1.06);
+}
+
+.song-card.is-playing .song-cover img {
+  filter: saturate(1.12) brightness(1.05);
+}
+
+.song-body {
+  min-width: 0;
 }
 
 .song-card::after {
@@ -2756,7 +2794,7 @@ html[data-theme='dark'] .poem-card:hover {
 .song-card-top {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .song-toggle {
@@ -2808,13 +2846,14 @@ html[data-theme='dark'] .poem-card:hover {
 }
 
 .song-title {
-  margin: 15px 0 4px;
+  margin: 12px 0 3px;
   color: var(--song-ink);
   font-family: 'Cormorant Variable', Georgia, serif;
-  font-size: 31px;
+  font-size: 30px;
   font-weight: 500;
   letter-spacing: -0.02em;
   line-height: 1.08;
+  overflow-wrap: break-word;
 }
 
 .song-status {
@@ -2830,7 +2869,7 @@ html[data-theme='dark'] .poem-card:hover {
 
 .song-progress {
   height: 3px;
-  margin-top: 16px;
+  margin-top: 13px;
   overflow: hidden;
   border-radius: 99px;
   background: var(--song-line);
@@ -2905,6 +2944,16 @@ html[data-theme='dark'] .song-progress i {
   .song-group-header h3 {
     font-size: 38px;
   }
+
+  .song-card {
+    grid-template-columns: 100px minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .song-cover {
+    width: 100px;
+    height: 100px;
+  }
 }
 
 @media (max-width: 640px) {
@@ -2950,12 +2999,25 @@ html[data-theme='dark'] .song-progress i {
   }
 
   .song-card {
-    padding: 20px 20px 18px;
+    grid-template-columns: 84px minmax(0, 1fr);
+    gap: 14px;
+    padding: 16px;
     border-radius: 4px 19px 4px 19px;
   }
 
+  .song-cover {
+    width: 84px;
+    height: 84px;
+    border-radius: 11px;
+  }
+
   .song-title {
-    font-size: 28px;
+    font-size: 27px;
+  }
+
+  .song-toggle {
+    width: 42px;
+    height: 42px;
   }
 
   .songs-footnote {
@@ -2974,12 +3036,27 @@ html[data-theme='dark'] .song-progress i {
   }
 
   .song-card {
-    padding-right: 16px;
-    padding-left: 18px;
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .song-cover {
+    width: 76px;
+    height: 76px;
   }
 
   .song-title {
-    font-size: 26px;
+    font-size: 24px;
+  }
+
+  .song-toggle {
+    width: 40px;
+    height: 40px;
+  }
+
+  .song-artist {
+    font-size: 7px;
   }
 }
 
