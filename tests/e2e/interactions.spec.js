@@ -146,7 +146,7 @@ test('confetti is created for a celebration and cleaned up after the burst', asy
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
   const mobile = isMobileProject(testInfo);
-  const celebrate = page.locator('.soft-button');
+  const celebrate = page.locator('.hero-actions .soft-button');
   await celebrate.scrollIntoViewIfNeeded();
   // Record the short-lived burst in the page so slow software rendering cannot
   // make separate assertions observe different moments of its lifecycle.
@@ -184,7 +184,7 @@ test('reduced motion changes the note without creating confetti', async ({ page 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const mobile = isMobileProject(testInfo);
-  const celebrate = page.locator('.soft-button');
+  const celebrate = page.locator('.hero-actions .soft-button');
   await celebrate.scrollIntoViewIfNeeded();
   await activate(celebrate, mobile);
   await expect(page.locator('.celebration-layer')).toBeEmpty();

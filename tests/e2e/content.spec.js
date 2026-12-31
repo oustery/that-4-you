@@ -31,11 +31,12 @@ test('all sections, poems and lazy images render without browser errors', async 
   await expect(page.locator('.hero-title')).toContainText('чудо.');
   await expect(page.locator('.hero-description')).toContainText('Здесь — немного моего сердца:');
 
-  for (const id of ['top', 'names', 'photo', 'collage', 'poems', 'songs', 'reasons', 'letter']) {
+  for (const id of ['top', 'names', 'photo', 'collage', 'poems', 'songs', 'warm-notes', 'reasons', 'letter']) {
     await expect(page.locator(`#${id}`)).toHaveCount(1);
   }
   await expect(page.locator('#names .name-card')).toHaveCount(6);
-  await expect(page.locator('.main-nav a')).toHaveCount(6);
+  await expect(page.locator('.main-nav a')).toHaveCount(7);
+  await expect(page.locator('.main-nav a[href="#warm-notes"]')).toHaveCount(1);
   await expect(page.locator('.main-nav a[href="#songs"]')).toHaveCount(1);
   await expect(page.locator('.memory-photo')).toHaveCount(MEMORY_PHOTOS.length);
 

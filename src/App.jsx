@@ -22,6 +22,7 @@ import PhotoStory from './components/PhotoStory.jsx';
 import MemoryCollage from './components/MemoryCollage.jsx';
 import Poems from './components/Poems.jsx';
 import Songs from './components/Songs.jsx';
+import WarmNotes from './components/WarmNotes.jsx';
 import useActiveInViewport from './hooks/useActiveInViewport.js';
 import useTheme from './hooks/useTheme.js';
 
@@ -264,6 +265,7 @@ const MemoPhotoStory = memo(PhotoStory);
 const MemoMemoryCollage = memo(MemoryCollage);
 const MemoPoems = memo(Poems);
 const MemoSongs = memo(Songs);
+const MemoWarmNotes = memo(WarmNotes);
 
 export default function App() {
   const reduceMotion = useReducedMotion();
@@ -344,6 +346,7 @@ export default function App() {
             <a href="#photo">Твоя фотография</a>
             <a href="#poems">Стихи</a>
             <a href="#songs">Песни</a>
+            <a href="#warm-notes">Записки</a>
             <a href="#reasons">За что я люблю</a>
             <a href="#letter">Письмо</a>
           </nav>
@@ -532,6 +535,7 @@ export default function App() {
           <MemoMemoryCollage />
           <MemoPoems />
           <MemoSongs onBeforePlay={pauseBackground} pauseRef={songsPauseRef} />
+          <MemoWarmNotes />
 
           <section className="reasons-section" id="reasons" aria-labelledby="reasons-title">
             <div className="section-shell reasons-layout">
